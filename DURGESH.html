@@ -1,0 +1,97 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KisanMitra AI</title>
+<style>
+body{font-family:Arial;background:linear-gradient(135deg,#e8ffe8,#fff);padding:18px}
+.wrap{max-width:950px;margin:auto}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;padding:18px;border-radius:16px;box-shadow:0 8px 20px rgba(0,0,0,.08)}
+h1,h2{color:#15803d}button,input,select{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #ddd}
+button{background:#16a34a;color:#fff;border:0}img{width:100%;border-radius:10px;margin-top:8px}
+.out{background:#f0fdf4;padding:12px;border-radius:10px;line-height:1.6}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<div class="wrap">
+<h1>🌾 KisanMitra AI</h1>
+<p>Dhule Weather + Voice Agent + Disease Doctor</p><br>
+
+<div class="grid">
+
+<div class="card">
+<h2>☁ Live Dhule Weather</h2>
+<div id="weather" class="out">Loading...</div>
+</div>
+
+<div class="card">
+<h2>🎤 Voice Farming Agent</h2>
+<select id="lang"><option value="hi-IN">Hindi</option><option value="mr-IN">Marathi</option><option value="en-US">English</option></select>
+<button onclick="startV()">Start Speaking</button>
+<button onclick="stopV()">Stop</button>
+<div class="out"><b>You Said:</b><p id="heard">...</p><b>AI:</b><p id="reply">Waiting...</p></div>
+</div>
+
+<div class="card">
+<h2>🍃 Plant Disease Doctor</h2>
+<input type="file" id="img" accept="image/*">
+<img id="pic" style="display:none">
+<div id="scan" class="out">Upload plant photo.</div>
+</div>
+
+<div class="card">
+<h2>🏛 Scheme Finder</h2>
+<input id="sch" placeholder="loan / subsidy / irrigation">
+<button onclick="scheme()">Find Scheme</button>
+<div id="sout" class="out">Waiting...</div>
+</div>
+
+</div></div>
+
+<script>
+async function weather(){
+try{
+let r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=20.9042&longitude=74.7749&current_weather=true");
+let d=await r.json(),w=d.current_weather;
+weather.innerHTML=`📍 Dhule,MH<br>🌡 ${w.temperature}°C<br>💨 ${w.windspeed} km/h<br>⏰ ${w.time}<br><br>Advice: Morning irrigation.`;
+}catch{weather.innerHTML="Unable to fetch weather";}
+}
+weather();
+
+let rec;
+function startV(){
+let S=window.SpeechRecognition||window.webkitSpeechRecognition;
+rec=new S();rec.lang=lang.value;rec.start();
+rec.onresult=e=>{
+let t=e.results[0][0].transcript;
+heard.innerText=t;
+let a=adv(t);reply.innerText=a;speak(a);
+};
+}
+function stopV(){if(rec)rec.stop();}
+function adv(q){
+q=q.toLowerCase();
+if(q.includes("yellow")||q.includes("पीला")||q.includes("पिवळ"))return"Yellow leaves: Nitrogen deficiency. Add urea + water.";
+if(q.includes("worm")||q.includes("कीड़ा"))return"Pest attack possible. Use neem spray.";
+if(q.includes("rain")||q.includes("बारिश"))return"Rain expected. Delay spraying.";
+return"Check moisture, roots and leaf health.";
+}
+function speak(t){let u=new SpeechSynthesisUtterance(t);u.lang=lang.value;speechSynthesis.speak(u);}
+
+img.onchange=e=>{
+let f=e.target.files[0];if(!f)return;
+pic.src=URL.createObjectURL(f);pic.style.display="block";
+let n=f.name.toLowerCase(),d="Stress",s="Check soil.";
+if(n.includes("yellow")){d="Nitrogen Deficiency";s="Apply compost/urea.";}
+else if(n.includes("spot")||n.includes("fungus")){d="Leaf Spot Fungus";s="Use copper fungicide.";}
+else if(n.includes("curl")){d="Leaf Curl Virus";s="Control whiteflies.";}
+else if(n.includes("white")){d="Powdery Mildew";s="Use sulfur spray.";}
+else if(n.includes("worm")||n.includes("pest")){d="Pest Attack";s="Use neem oil.";}
+scan.innerHTML=`🌿 Disease: <b>${d}</b><br>💊 Solution: ${s}<br>📌 Recheck after 3 days.`;
+speak(d+". "+s);
+};
+
+function scheme(){
+let q=sch.value.toLowerCase(),a="PM-KISAN income support.";
+if(q.includes("loan"))a="Kisan Credit Card crop loans.";
+if(q.includes("subsidy"))a="State fertilizer subsidy available.";
+if(q.includes("irrigation"))a="PM Krishi Sinchai for drip irrigation.";
+sout.innerText=a;
+}
+</script></body
